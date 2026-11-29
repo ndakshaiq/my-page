@@ -350,13 +350,35 @@ nav {
     will-change: transform, filter;
 }
 
-#airflow {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
+.car-info {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid #333;
+    border-top: none;
+    background: #0d0d0d;
+}
+
+.car-info div {
+    padding: 22px 24px;
+    border-right: 1px solid #333;
+}
+
+.car-info div:last-child {
+    border-right: none;
+}
+
+.car-info small {
+    display: block;
+    margin-bottom: 8px;
+    color: #888;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.car-info strong {
+    font-family: 'Barlow Condensed', Impact, sans-serif;
+    font-size: clamp(18px, 2vw, 28px);
+    letter-spacing: 1px;
 }
 
 .inspection-controls {
@@ -611,6 +633,18 @@ footer {
         height: 45vh;
     }
 
+    .car-info {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .car-info div:nth-child(2) {
+        border-right: none;
+    }
+
+    .car-info div:nth-child(-n+2) {
+        border-bottom: 1px solid #333;
+    }
+
     .dashboard {
         padding: 15px;
     }
@@ -671,7 +705,7 @@ footer {
 <section class="hero" id="home">
 
     <img
-        src="./images/f1.jpeg"
+        src="./images/f1.jpeg?v=2"
         class="car-image"
         id="hero-car"
         alt="Ferrari Formula 1 racing car"
@@ -703,7 +737,7 @@ footer {
     </div>
 
     <div id="image-error">
-        Image not found. Select your f1.jpg:
+        Image not found. Select your f1.jpeg:
         <input type="file" id="image-upload" accept="image/*">
     </div>
 
@@ -774,21 +808,33 @@ footer {
     <div class="car-stage" id="car-stage">
 
         <img
-            src="./images/f1.jpeg"
+            src="./images/f1.jpeg?v=2"
             id="inspection-car"
             alt="Ferrari F1 inspection"
         >
 
-        <canvas id="airflow"></canvas>
+    </div>
 
+    <div class="car-info">
+        <div>
+            <small>MODEL</small>
+            <strong>FERRARI F1-75</strong>
+        </div>
+        <div>
+            <small>SEASON</small>
+            <strong>2022 FORMULA 1</strong>
+        </div>
+        <div>
+            <small>POWER UNIT</small>
+            <strong>1.6L V6 TURBO HYBRID</strong>
+        </div>
+        <div>
+            <small>DRIVERS</small>
+            <strong>LECLERC / SAINZ</strong>
+        </div>
     </div>
 
     <div class="inspection-controls">
-
-        <button class="secondary" id="aero-button">
-            AIRFLOW ON
-        </button>
-
         <button class="secondary" id="zoom-in">
             + ZOOM
         </button>
@@ -895,6 +941,10 @@ footer {
 
                 <button class="primary" id="ignition">
                     START ENGINE
+                </button>
+
+                <button class="secondary" id="accelerator">
+                    HOLD TO ACCELERATE
                 </button>
 
                 <button class="secondary" id="down">
@@ -1096,15 +1146,9 @@ let zoom = 1;
 let rotateX = 0;
 let rotateY = 0;
 
-// airflow-driven nudge applied on top of mouse rotate/zoom
-let airNudgeX = 0;
-
 function updateCar() {
 
-    // perspective() is already set on .car-stage parent; use translateX first
-    // so the sway is in the unscaled coordinate space
     inspectionCar.style.transform = `
-        translateX(${airNudgeX}px)
         rotateX(${rotateX}deg)
         rotateY(${rotateY}deg)
         scale(${zoom})
@@ -1167,114 +1211,6 @@ $("reset-view").onclick = () => {
 
 
 // =====================================
-// AERODYNAMIC AIRFLOW
-// =====================================
-
-const airCanvas = $("airflow");
-const airCtx = airCanvas.getContext("2d");
-
-let airflowEnabled = false;
-
-$("aero-button").onclick = () => {
-
-    airflowEnabled = !airflowEnabled;
-
-    $("aero-button").textContent = airflowEnabled
-        ? "AIRFLOW OFF"
-        : "AIRFLOW ON";
-
-    $("aero-button").classList.toggle(
-        "active", airflowEnabled
-    );
-
-};
-
-function drawAirflow(time) {
-
-    const w = airCanvas.clientWidth;
-    const h = airCanvas.clientHeight;
-
-    if (airCanvas.width !== w ||
-        airCanvas.height !== h) {
-
-        airCanvas.width = w;
-        airCanvas.height = h;
-
-    }
-
-    airCtx.clearRect(0, 0, w, h);
-
-    if (!airflowEnabled) {
-        // Fade car back to normal when airflow is off
-        inspectionCar.style.filter = "";
-        airNudgeX = 0;
-        updateCar();
-        return;
-    }
-
-    // === Car reacts to airflow ===
-    // Gentle horizontal sway driven by the same time offset as the stream lines
-    const sway = Math.sin(time * 0.0007) * 4;          // ±4 px
-    const wobble = Math.sin(time * 0.0023) * 1.5;      // secondary flutter
-    airNudgeX = sway + wobble;
-    updateCar();
-
-    // Cyan glow + slight brightness lift matching the stream colour
-    const glowIntensity = 6 + Math.abs(sway) * 1.2;    // 6–11 px blur
-    inspectionCar.style.filter =
-        `drop-shadow(0 0 ${glowIntensity}px rgba(0,204,255,0.55)) brightness(1.08)`;
-
-    // Draw stream lines — fade them out in the centre third so the car stays
-    // clearly visible through the canvas (canvas is z-index 1, car is z-index 2,
-    // but the glow filter on the car image itself is what shows the reaction)
-    for (let i = 0; i < 22; i++) {
-
-        const y = h * .15 + i * h * .032;
-
-        airCtx.beginPath();
-
-        for (let x = 0; x <= w; x += 8) {
-
-            const curve =
-                Math.sin(x / w * Math.PI)
-                * Math.sin(i * .6)
-                * h * .1;
-
-            if (x === 0) {
-                airCtx.moveTo(x, y + curve);
-            } else {
-                airCtx.lineTo(x, y + curve);
-            }
-
-        }
-
-        // Vary alpha per line so lines nearest the car centre fade slightly
-        const distFromCentre = Math.abs(y / h - 0.5);
-        const alpha = 0.25 + distFromCentre * 0.7;
-
-        airCtx.strokeStyle = `rgba(100,220,255,${alpha})`;
-        airCtx.lineWidth = 1.5;
-
-        airCtx.setLineDash([30, 55]);
-
-        airCtx.lineDashOffset = reducedMotion
-            ? 0
-            : -time * .35;
-
-        airCtx.shadowColor = "#00ccff";
-        airCtx.shadowBlur = 8;
-
-        airCtx.stroke();
-
-    }
-
-    airCtx.setLineDash([]);
-    airCtx.shadowBlur = 0;
-
-}
-
-
-// =====================================
 // ENGINE SIMULATOR
 // =====================================
 
@@ -1323,29 +1259,28 @@ function initializeAudio() {
             window.AudioContext ||
             window.webkitAudioContext;
 
-        if (!AudioContext) return;
+        if (!AudioContext) {
+            $("engine-status").textContent = "AUDIO UNSUPPORTED";
+            $("engine-status").style.color = "#ffb020";
+            return;
+        }
 
         audio = new AudioContext();
 
         oscillator1 = audio.createOscillator();
         oscillator2 = audio.createOscillator();
-
         filter = audio.createBiquadFilter();
         volume = audio.createGain();
 
         oscillator1.type = "sawtooth";
         oscillator2.type = "triangle";
-
         filter.type = "lowpass";
         filter.frequency.value = 800;
-
         volume.gain.value = 0;
 
         oscillator1.connect(filter);
         oscillator2.connect(filter);
-
         filter.connect(volume);
-
         volume.connect(audio.destination);
 
         oscillator1.start();
@@ -1353,7 +1288,13 @@ function initializeAudio() {
 
     }
 
-    audio.resume();
+    if (audio.state === "suspended") {
+        audio.resume().catch(error => {
+            console.warn("Engine audio could not resume", error);
+            $("engine-status").textContent = "AUDIO BLOCKED";
+            $("engine-status").style.color = "#ffb020";
+        });
+    }
 
 }
 
@@ -1387,7 +1328,10 @@ $("ignition").onclick = () => {
 
         gear = 0;
         drs = false;
+        accelerator = false;
+        braking = false;
         throttle.value = 0;
+        acceleratorButton.classList.remove("active");
 
         $("ignition").textContent = "START ENGINE";
 
@@ -1453,14 +1397,17 @@ $("drs").onclick = toggleDRS;
 
 document.addEventListener("keydown", e => {
 
-    if (["INPUT", "TEXTAREA", "BUTTON"]
-        .includes(e.target.tagName)) return;
-
     const key = e.key.toLowerCase();
 
-    if (key === "w") accelerator = true;
+    if (key === "w") {
+        accelerator = true;
+        e.preventDefault();
+    }
 
-    if (key === "s") braking = true;
+    if (key === "s") {
+        braking = true;
+        e.preventDefault();
+    }
 
     if (!e.repeat) {
 
@@ -1490,6 +1437,47 @@ window.addEventListener("blur", () => {
     braking = false;
 
 });
+
+
+// =====================================
+// THROTTLE CONTROLS
+// =====================================
+
+const acceleratorButton = $("accelerator");
+
+function startAcceleration(event) {
+
+    if (!running) return;
+
+    if (event) event.preventDefault();
+
+    accelerator = true;
+    acceleratorButton.classList.add("active");
+
+}
+
+function stopAcceleration() {
+
+    accelerator = false;
+
+    acceleratorButton.classList.remove("active");
+
+}
+
+acceleratorButton.addEventListener("pointerdown", startAcceleration);
+acceleratorButton.addEventListener("pointerup", stopAcceleration);
+acceleratorButton.addEventListener("pointerleave", stopAcceleration);
+acceleratorButton.addEventListener("pointercancel", stopAcceleration);
+
+throttle.addEventListener("input", () => {
+
+    accelerator = false;
+    acceleratorButton.classList.remove("active");
+
+});
+
+window.addEventListener("pointerup", stopAcceleration);
+window.addEventListener("pointercancel", stopAcceleration);
 
 
 // =====================================
@@ -1699,8 +1687,6 @@ function animate(time) {
 
     });
 
-    // Dynamic synthesized engine sound
-
     if (audio && volume) {
 
         const frequency = 35 + rpm / 60;
@@ -1724,7 +1710,7 @@ function animate(time) {
         );
 
         volume.gain.setTargetAtTime(
-            running ? .018 + power * .025 : 0,
+            running ? .08 + power * .16 : 0,
             audio.currentTime,
             .1
         );
@@ -1732,8 +1718,6 @@ function animate(time) {
     }
 
     drawGauge();
-
-    drawAirflow(time);
 
     requestAnimationFrame(animate);
 

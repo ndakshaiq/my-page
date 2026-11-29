@@ -1,0 +1,1747 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROSSO — The Art of Speed</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --red: #ed0026;
+    --yellow: #ffe500;
+    --black: #090909;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--black);
+    color: white;
+    font-family: 'Space Grotesk', Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+button, a, input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* LOADING SCREEN */
+
+#loader {
+    position: fixed;
+    inset: 0;
+    background: #ed0026;
+    z-index: 999;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    transition: transform 1s cubic-bezier(.77,0,.18,1);
+}
+
+#loader h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 100px;
+    font-style: italic;
+}
+
+#loading {
+    font-size: 20px;
+    letter-spacing: 8px;
+}
+
+#loader.finished {
+    transform: translateY(-100%);
+}
+
+/* NAVIGATION */
+
+nav {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    padding: 25px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+}
+
+.logo {
+    font-size: 34px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -3px;
+}
+
+.logo span {
+    color: var(--red);
+}
+
+.links {
+    display: flex;
+    gap: 35px;
+}
+
+.links a {
+    font-size: 11px;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+.links a:hover {
+    color: var(--red);
+}
+
+.live {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--yellow);
+}
+
+/* HERO SECTION */
+
+.hero {
+    height: 100svh;
+    min-height: 650px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(
+        ellipse at 70% 50%,
+        #60000d,
+        #090909 70%
+    );
+}
+
+.car-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center 65%;
+    z-index: 0;
+    opacity: 1;
+    visibility: visible;
+    transition: transform .25s ease-out;
+}
+
+.hero-shade {
+    z-index: 1;
+    background: linear-gradient(
+        90deg,
+        rgba(0,0,0,.5),
+        transparent 70%
+    );
+    pointer-events: none;
+}
+
+.hero-content {
+    z-index: 2;
+}
+
+.hero-bottom {
+    z-index: 3;
+}
+
+.hero-content {
+    position: absolute;
+    top: 50%;
+    left: 7%;
+    transform: translateY(-50%);
+}
+
+.eyebrow {
+    color: var(--yellow);
+    font-size: 11px;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-family: 'Barlow Condensed', Impact, sans-serif;
+    font-size: clamp(100px, 18vw, 260px);
+    line-height: .72;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -5px;
+}
+
+.hero h1 span {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px white;
+}
+
+.hero p {
+    max-width: 330px;
+    color: #ddd;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 35px 0;
+}
+
+.primary {
+    display: inline-block;
+    padding: 18px 28px;
+    background: var(--red);
+    color: white;
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+.primary:hover {
+    background: white;
+    color: black;
+    transform: translateY(-3px);
+}
+
+.hero-bottom {
+    position: absolute;
+    bottom: 25px;
+    left: 5%;
+    right: 5%;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #ffffff40;
+    padding-top: 20px;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+#image-error {
+    display: none;
+    position: absolute;
+    right: 5%;
+    bottom: 90px;
+    padding: 15px;
+    background: #161616;
+    border: 1px solid #555;
+    z-index: 10;
+    font-size: 12px;
+}
+
+#image-error input {
+    display: block;
+    margin-top: 12px;
+}
+
+/* RACING MARQUEE */
+
+.marquee {
+    background: var(--red);
+    overflow: hidden;
+    padding: 20px 0;
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: racingText 20s linear infinite;
+}
+
+.marquee-track span {
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 5px;
+}
+
+@keyframes racingText {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* INTRODUCTION */
+
+.intro {
+    padding: 130px 8%;
+}
+
+.section-number {
+    color: #888;
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin-bottom: 25px;
+}
+
+.intro h2 {
+    font-family: 'Barlow Condensed', Impact, sans-serif;
+    font-size: clamp(75px, 12vw, 170px);
+    line-height: .8;
+    font-weight: 900;
+    font-style: italic;
+}
+
+.intro h2 span {
+    color: var(--red);
+}
+
+.intro p {
+    margin: 35px 0 0 auto;
+    max-width: 420px;
+    color: #aaa;
+    line-height: 1.8;
+}
+
+/* CAR INSPECTION */
+
+.inspection {
+    padding: 70px 6%;
+    background: #111;
+    border-top: 1px solid #333;
+}
+
+.section-heading {
+    font-family: 'Barlow Condensed', Impact, sans-serif;
+    font-size: clamp(60px, 9vw, 130px);
+    line-height: .85;
+    font-style: italic;
+    margin-bottom: 30px;
+}
+
+.section-heading span {
+    color: var(--red);
+}
+
+.car-stage {
+    height: 65vh;
+    min-height: 350px;
+    position: relative;
+    perspective: 1000px;
+    overflow: hidden;
+    background: #070707;
+    border: 1px solid #333;
+    touch-action: pan-y;
+}
+
+#inspection-car {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
+    transition: filter .4s;
+    will-change: transform, filter;
+}
+
+#airflow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.inspection-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.secondary {
+    background: transparent;
+    border: 1px solid #555;
+    padding: 15px 22px;
+    color: white;
+    font-size: 11px;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+.secondary:hover,
+.secondary.active {
+    background: var(--red);
+    border-color: var(--red);
+}
+
+.hint {
+    font-size: 10px;
+    color: #888;
+    letter-spacing: 2px;
+    margin-top: 20px;
+}
+
+/* ENGINE SIMULATOR */
+
+.engine {
+    padding: 80px 6%;
+    background:
+        radial-gradient(
+            ellipse at 70% 40%,
+            #390009,
+            transparent 65%
+        ),
+        repeating-linear-gradient(
+            45deg,
+            #111 0px,
+            #111 3px,
+            #0d0d0d 3px,
+            #0d0d0d 6px
+        );
+}
+
+.engine-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 50px;
+    align-items: center;
+}
+
+.engine-info p {
+    color: #aaa;
+    line-height: 1.8;
+    max-width: 350px;
+    margin: 25px 0;
+}
+
+.dashboard {
+    background: #090909;
+    border: 1px solid #444;
+    padding: 25px;
+    box-shadow: 0 30px 80px #0008;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #333;
+}
+
+#engine-status {
+    color: #888;
+}
+
+.shift-lights {
+    display: flex;
+    gap: 6px;
+    margin-top: 25px;
+}
+
+.shift-lights i {
+    height: 12px;
+    flex: 1;
+    background: #222;
+    border-radius: 2px;
+}
+
+#tachometer {
+    width: 100%;
+    height: 250px;
+    display: block;
+}
+
+.readouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    text-align: center;
+    margin: 10px 0 30px;
+}
+
+.readouts small {
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.readouts strong {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 65px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+#gear {
+    color: var(--red);
+}
+
+.throttle-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+#throttle {
+    width: 100%;
+    accent-color: var(--red);
+    margin: 20px 0;
+}
+
+.engine-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.engine-buttons button {
+    flex: 1;
+}
+
+#ignition {
+    flex: 2;
+}
+
+/* DRS */
+
+.drs-indicator {
+    margin-top: 20px;
+    padding: 12px;
+    border: 1px solid #333;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-align: center;
+    color: #888;
+}
+
+.drs-indicator.open {
+    background: #083c1b;
+    color: #72ff9d;
+    border-color: #72ff9d;
+}
+
+/* FINAL SECTION */
+
+.ending {
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 60px 20px;
+    background: radial-gradient(
+        #a00018,
+        #090909 65%
+    );
+}
+
+.ending h2 {
+    font-family: 'Barlow Condensed', Impact, sans-serif;
+    font-size: clamp(85px, 17vw, 240px);
+    line-height: .75;
+    font-style: italic;
+    margin-bottom: 40px;
+}
+
+.ending h2 span {
+    color: var(--yellow);
+}
+
+footer {
+    padding: 25px 5%;
+    border-top: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+/* SCROLL REVEAL */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(70px);
+    transition: opacity 1s, transform 1s;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* MOBILE */
+
+@media(max-width: 800px) {
+
+    .links {
+        display: none;
+    }
+
+    .hero h1 {
+        font-size: 27vw;
+    }
+
+    .hero-bottom {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .intro {
+        padding: 90px 6%;
+    }
+
+    .engine-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .car-stage {
+        height: 45vh;
+    }
+
+    .dashboard {
+        padding: 15px;
+    }
+
+    .readouts strong {
+        font-size: 48px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .marquee-track {
+        animation: none;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOADER -->
+
+<div id="loader">
+    <h1>ROSSO.</h1>
+    <div id="loading">0%</div>
+</div>
+
+<!-- NAVIGATION -->
+
+<nav>
+
+    <a href="#home" class="logo">
+        ROSSO<span>.</span>
+    </a>
+
+    <div class="links">
+        <a href="#home">OVERVIEW</a>
+        <a href="#machine">THE MACHINE</a>
+        <a href="#engine">ENGINE LAB</a>
+    </div>
+
+    <div class="live">● RACE MODE</div>
+
+</nav>
+
+<!-- MAIN SCREEN -->
+
+<section class="hero" id="home">
+
+    <img
+        src="./images/f1.jpeg"
+        class="car-image"
+        id="hero-car"
+        alt="Ferrari Formula 1 racing car"
+    >
+
+    <div class="hero-shade"></div>
+
+    <div class="hero-content">
+
+        <div class="eyebrow">
+            MARANELLO / ITALY
+        </div>
+
+        <h1>
+            BORN
+            <span>TO RACE.</span>
+        </h1>
+
+        <p>
+            Precision without compromise.
+            Passion without limits.
+            Experience the spirit of Ferrari Formula 1.
+        </p>
+
+        <a class="primary" href="#engine">
+            START YOUR ENGINE ↗
+        </a>
+
+    </div>
+
+    <div id="image-error">
+        Image not found. Select your f1.jpg:
+        <input type="file" id="image-upload" accept="image/*">
+    </div>
+
+    <div class="hero-bottom">
+        <span>SCUDERIA / F1</span>
+        <span>SCROLL TO EXPLORE ↓</span>
+        <span>01 — 04</span>
+    </div>
+
+</section>
+
+<!-- MOVING RACING TEXT -->
+
+<div class="marquee">
+
+    <div class="marquee-track">
+
+        <span>
+            FERRARI ✦ FORZA FERRARI ✦
+            THE ART OF SPEED ✦
+            BORN IN MARANELLO ✦
+        </span>
+
+        <span>
+            FERRARI ✦ FORZA FERRARI ✦
+            THE ART OF SPEED ✦
+            BORN IN MARANELLO ✦
+        </span>
+
+    </div>
+
+</div>
+
+<!-- INTRODUCTION -->
+
+<section class="intro">
+
+    <div class="section-number">
+        01 / THE PHILOSOPHY
+    </div>
+
+    <h2 class="reveal">
+        SPEED.<br>
+        PASSION.<br>
+        <span>PRECISION.</span>
+    </h2>
+
+    <p class="reveal">
+        Every millisecond matters.
+        Every detail has a purpose.
+        A machine engineered for the pursuit of victory.
+    </p>
+
+</section>
+
+<!-- INTERACTIVE CAR -->
+
+<section class="inspection" id="machine">
+
+    <div class="section-number">
+        02 / MACHINE INSPECTION
+    </div>
+
+    <h2 class="section-heading reveal">
+        PURE <span>PERFORMANCE.</span>
+    </h2>
+
+    <div class="car-stage" id="car-stage">
+
+        <img
+            src="./images/f1.jpeg"
+            id="inspection-car"
+            alt="Ferrari F1 inspection"
+        >
+
+        <canvas id="airflow"></canvas>
+
+    </div>
+
+    <div class="inspection-controls">
+
+        <button class="secondary" id="aero-button">
+            AIRFLOW ON
+        </button>
+
+        <button class="secondary" id="zoom-in">
+            + ZOOM
+        </button>
+
+        <button class="secondary" id="zoom-out">
+            − ZOOM
+        </button>
+
+        <button class="secondary" id="reset-view">
+            RESET VIEW
+        </button>
+
+    </div>
+
+    <div class="hint">
+        MOVE YOUR MOUSE OVER THE CAR TO INSPECT
+    </div>
+
+</section>
+
+<!-- ENGINE SIMULATOR -->
+
+<section class="engine" id="engine">
+
+    <div class="section-number">
+        03 / POWER UNIT SIMULATOR
+    </div>
+
+    <div class="engine-layout">
+
+        <div class="engine-info">
+
+            <div class="eyebrow">
+                FEEL THE POWER
+            </div>
+
+            <h2 class="section-heading">
+                UNLEASH<br>
+                <span>THE BEAST.</span>
+            </h2>
+
+            <p>
+                Start the engine, control the throttle,
+                shift through eight gears and activate DRS.
+                Experience an interactive racing dashboard.
+            </p>
+
+            <p>
+                Keyboard controls:<br>
+                W — Accelerator<br>
+                S — Brake<br>
+                E — Shift up<br>
+                Q — Shift down<br>
+                D — DRS
+            </p>
+
+        </div>
+
+        <div class="dashboard">
+
+            <div class="dashboard-header">
+                <span>F1 / TELEMETRY</span>
+                <span id="engine-status">OFFLINE</span>
+            </div>
+
+            <div class="shift-lights" id="shift-lights"></div>
+
+            <canvas id="tachometer"></canvas>
+
+            <div class="readouts">
+
+                <div>
+                    <small>KM/H</small>
+                    <strong id="speed">0</strong>
+                </div>
+
+                <div>
+                    <small>GEAR</small>
+                    <strong id="gear">N</strong>
+                </div>
+
+                <div>
+                    <small>RPM</small>
+                    <strong id="rpm">0</strong>
+                </div>
+
+            </div>
+
+            <div class="throttle-label">
+                <span>THROTTLE</span>
+                <span id="throttle-value">0%</span>
+            </div>
+
+            <input
+                type="range"
+                id="throttle"
+                min="0"
+                max="100"
+                value="0"
+                aria-label="Throttle"
+            >
+
+            <div class="engine-buttons">
+
+                <button class="primary" id="ignition">
+                    START ENGINE
+                </button>
+
+                <button class="secondary" id="down">
+                    − GEAR
+                </button>
+
+                <button class="secondary" id="up">
+                    + GEAR
+                </button>
+
+                <button class="secondary" id="drs">
+                    DRS
+                </button>
+
+            </div>
+
+            <div class="drs-indicator" id="drs-status">
+                DRS CLOSED
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ENDING -->
+
+<section class="ending">
+
+    <div class="eyebrow">
+        04 / THE LEGACY
+    </div>
+
+    <h2 class="reveal">
+        FORZA<br>
+        <span>FERRARI.</span>
+    </h2>
+
+    <a class="primary" href="#home">
+        RESTART EXPERIENCE ↑
+    </a>
+
+</section>
+
+<footer>
+    <span>ROSSO — UNOFFICIAL FAN EXPERIENCE</span>
+    <span>MADE FOR THE TIFOSI</span>
+</footer>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const reducedMotion = matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
+
+// =====================================
+// LOADING ANIMATION
+// =====================================
+
+let loading = 0;
+
+const loadTimer = setInterval(() => {
+
+    loading = Math.min(100, loading + 5);
+
+    $("loading").textContent = loading + "%";
+
+    if (loading === 100) {
+
+        clearInterval(loadTimer);
+
+        $("loader").classList.add("finished");
+
+        setTimeout(() => {
+            $("loader").style.display = "none";
+        }, 1100);
+
+    }
+
+}, 45);
+
+
+// =====================================
+// IMAGE FALLBACK
+// =====================================
+
+const heroCar = $("hero-car");
+const inspectionCar = $("inspection-car");
+
+function imageMissing() {
+
+    $("image-error").style.display = "block";
+
+    heroCar.style.visibility = "hidden";
+    inspectionCar.style.visibility = "hidden";
+
+}
+
+heroCar.addEventListener("error", imageMissing);
+
+if (heroCar.complete && !heroCar.naturalWidth) {
+    imageMissing();
+}
+
+let uploadedURL;
+
+$("image-upload").addEventListener("change", e => {
+
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    if (uploadedURL) {
+        URL.revokeObjectURL(uploadedURL);
+    }
+
+    uploadedURL = URL.createObjectURL(file);
+
+    heroCar.src = uploadedURL;
+    inspectionCar.src = uploadedURL;
+
+    heroCar.onload = () => {
+
+        heroCar.style.visibility = "visible";
+        inspectionCar.style.visibility = "visible";
+
+        $("image-error").style.display = "none";
+
+    };
+
+});
+
+
+// =====================================
+// HERO PARALLAX
+// =====================================
+
+const hero = $("home");
+
+hero.addEventListener("pointermove", e => {
+
+    if (reducedMotion) return;
+
+    const rect = hero.getBoundingClientRect();
+
+    const x = (e.clientX - rect.left) / rect.width - .5;
+
+    const y = (e.clientY - rect.top) / rect.height - .5;
+
+    heroCar.style.transform = `
+        scale(1.08)
+        translate(${x * -35}px, ${y * -25}px)
+    `;
+
+});
+
+hero.addEventListener("pointerleave", () => {
+
+    heroCar.style.transform = "scale(1)";
+
+});
+
+
+// =====================================
+// SCROLL REVEAL
+// =====================================
+
+const observer = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+            entry.target.classList.add("visible");
+
+            observer.unobserve(entry.target);
+
+        }
+
+    });
+
+}, { threshold: .15 });
+
+document.querySelectorAll(".reveal").forEach(element => {
+
+    observer.observe(element);
+
+});
+
+
+// =====================================
+// INTERACTIVE CAR INSPECTION
+// =====================================
+
+let zoom = 1;
+let rotateX = 0;
+let rotateY = 0;
+
+// airflow-driven nudge applied on top of mouse rotate/zoom
+let airNudgeX = 0;
+
+function updateCar() {
+
+    // perspective() is already set on .car-stage parent; use translateX first
+    // so the sway is in the unscaled coordinate space
+    inspectionCar.style.transform = `
+        translateX(${airNudgeX}px)
+        rotateX(${rotateX}deg)
+        rotateY(${rotateY}deg)
+        scale(${zoom})
+    `;
+
+}
+
+$("car-stage").addEventListener("pointermove", e => {
+
+    if (reducedMotion) return;
+
+    const rect = $("car-stage").getBoundingClientRect();
+
+    rotateY = (
+        (e.clientX - rect.left) / rect.width - .5
+    ) * 24;
+
+    rotateX = (
+        (e.clientY - rect.top) / rect.height - .5
+    ) * -18;
+
+    updateCar();
+
+});
+
+$("car-stage").addEventListener("pointerleave", () => {
+
+    rotateX = 0;
+    rotateY = 0;
+
+    updateCar();
+
+});
+
+$("zoom-in").onclick = () => {
+
+    zoom = Math.min(2.2, zoom + .2);
+
+    updateCar();
+
+};
+
+$("zoom-out").onclick = () => {
+
+    zoom = Math.max(.8, zoom - .2);
+
+    updateCar();
+
+};
+
+$("reset-view").onclick = () => {
+
+    zoom = 1;
+    rotateX = 0;
+    rotateY = 0;
+
+    updateCar();
+
+};
+
+
+// =====================================
+// AERODYNAMIC AIRFLOW
+// =====================================
+
+const airCanvas = $("airflow");
+const airCtx = airCanvas.getContext("2d");
+
+let airflowEnabled = false;
+
+$("aero-button").onclick = () => {
+
+    airflowEnabled = !airflowEnabled;
+
+    $("aero-button").textContent = airflowEnabled
+        ? "AIRFLOW OFF"
+        : "AIRFLOW ON";
+
+    $("aero-button").classList.toggle(
+        "active", airflowEnabled
+    );
+
+};
+
+function drawAirflow(time) {
+
+    const w = airCanvas.clientWidth;
+    const h = airCanvas.clientHeight;
+
+    if (airCanvas.width !== w ||
+        airCanvas.height !== h) {
+
+        airCanvas.width = w;
+        airCanvas.height = h;
+
+    }
+
+    airCtx.clearRect(0, 0, w, h);
+
+    if (!airflowEnabled) {
+        // Fade car back to normal when airflow is off
+        inspectionCar.style.filter = "";
+        airNudgeX = 0;
+        updateCar();
+        return;
+    }
+
+    // === Car reacts to airflow ===
+    // Gentle horizontal sway driven by the same time offset as the stream lines
+    const sway = Math.sin(time * 0.0007) * 4;          // ±4 px
+    const wobble = Math.sin(time * 0.0023) * 1.5;      // secondary flutter
+    airNudgeX = sway + wobble;
+    updateCar();
+
+    // Cyan glow + slight brightness lift matching the stream colour
+    const glowIntensity = 6 + Math.abs(sway) * 1.2;    // 6–11 px blur
+    inspectionCar.style.filter =
+        `drop-shadow(0 0 ${glowIntensity}px rgba(0,204,255,0.55)) brightness(1.08)`;
+
+    // Draw stream lines — fade them out in the centre third so the car stays
+    // clearly visible through the canvas (canvas is z-index 1, car is z-index 2,
+    // but the glow filter on the car image itself is what shows the reaction)
+    for (let i = 0; i < 22; i++) {
+
+        const y = h * .15 + i * h * .032;
+
+        airCtx.beginPath();
+
+        for (let x = 0; x <= w; x += 8) {
+
+            const curve =
+                Math.sin(x / w * Math.PI)
+                * Math.sin(i * .6)
+                * h * .1;
+
+            if (x === 0) {
+                airCtx.moveTo(x, y + curve);
+            } else {
+                airCtx.lineTo(x, y + curve);
+            }
+
+        }
+
+        // Vary alpha per line so lines nearest the car centre fade slightly
+        const distFromCentre = Math.abs(y / h - 0.5);
+        const alpha = 0.25 + distFromCentre * 0.7;
+
+        airCtx.strokeStyle = `rgba(100,220,255,${alpha})`;
+        airCtx.lineWidth = 1.5;
+
+        airCtx.setLineDash([30, 55]);
+
+        airCtx.lineDashOffset = reducedMotion
+            ? 0
+            : -time * .35;
+
+        airCtx.shadowColor = "#00ccff";
+        airCtx.shadowBlur = 8;
+
+        airCtx.stroke();
+
+    }
+
+    airCtx.setLineDash([]);
+    airCtx.shadowBlur = 0;
+
+}
+
+
+// =====================================
+// ENGINE SIMULATOR
+// =====================================
+
+let running = false;
+let gear = 0;
+let rpm = 0;
+let speed = 0;
+let drs = false;
+
+let accelerator = false;
+let braking = false;
+
+const throttle = $("throttle");
+
+
+// SHIFT LIGHTS
+
+for (let i = 0; i < 15; i++) {
+
+    const light = document.createElement("i");
+
+    $("shift-lights").appendChild(light);
+
+}
+
+const lights = document.querySelectorAll(
+    "#shift-lights i"
+);
+
+
+// =====================================
+// ENGINE AUDIO
+// =====================================
+
+let audio;
+let oscillator1;
+let oscillator2;
+let filter;
+let volume;
+
+function initializeAudio() {
+
+    if (!audio) {
+
+        const AudioContext =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        if (!AudioContext) return;
+
+        audio = new AudioContext();
+
+        oscillator1 = audio.createOscillator();
+        oscillator2 = audio.createOscillator();
+
+        filter = audio.createBiquadFilter();
+        volume = audio.createGain();
+
+        oscillator1.type = "sawtooth";
+        oscillator2.type = "triangle";
+
+        filter.type = "lowpass";
+        filter.frequency.value = 800;
+
+        volume.gain.value = 0;
+
+        oscillator1.connect(filter);
+        oscillator2.connect(filter);
+
+        filter.connect(volume);
+
+        volume.connect(audio.destination);
+
+        oscillator1.start();
+        oscillator2.start();
+
+    }
+
+    audio.resume();
+
+}
+
+
+// =====================================
+// IGNITION
+// =====================================
+
+$("ignition").onclick = () => {
+
+    running = !running;
+
+    if (running) {
+
+        try {
+
+            initializeAudio();
+
+        } catch (error) {
+
+            console.warn("Audio unavailable", error);
+
+        }
+
+        $("ignition").textContent = "STOP ENGINE";
+
+        $("engine-status").textContent = "ONLINE";
+        $("engine-status").style.color = "#72ff9d";
+
+    } else {
+
+        gear = 0;
+        drs = false;
+        throttle.value = 0;
+
+        $("ignition").textContent = "START ENGINE";
+
+        $("engine-status").textContent = "OFFLINE";
+        $("engine-status").style.color = "#888";
+
+    }
+
+};
+
+
+// =====================================
+// GEAR SHIFTING
+// =====================================
+
+function shiftUp() {
+
+    if (!running) return;
+
+    if (gear < 8) {
+
+        gear++;
+
+        rpm *= .78;
+
+    }
+
+}
+
+function shiftDown() {
+
+    if (!running) return;
+
+    if (gear > 0) {
+
+        gear--;
+
+        rpm = Math.min(15000, rpm * 1.15);
+
+    }
+
+}
+
+$("up").onclick = shiftUp;
+$("down").onclick = shiftDown;
+
+function toggleDRS() {
+
+    if (running && gear > 0) {
+
+        drs = !drs;
+
+    }
+
+}
+
+$("drs").onclick = toggleDRS;
+
+
+// =====================================
+// KEYBOARD CONTROLS
+// =====================================
+
+document.addEventListener("keydown", e => {
+
+    if (["INPUT", "TEXTAREA", "BUTTON"]
+        .includes(e.target.tagName)) return;
+
+    const key = e.key.toLowerCase();
+
+    if (key === "w") accelerator = true;
+
+    if (key === "s") braking = true;
+
+    if (!e.repeat) {
+
+        if (key === "e") shiftUp();
+
+        if (key === "q") shiftDown();
+
+        if (key === "d") toggleDRS();
+
+    }
+
+});
+
+document.addEventListener("keyup", e => {
+
+    const key = e.key.toLowerCase();
+
+    if (key === "w") accelerator = false;
+
+    if (key === "s") braking = false;
+
+});
+
+window.addEventListener("blur", () => {
+
+    accelerator = false;
+    braking = false;
+
+});
+
+
+// =====================================
+// RPM GAUGE
+// =====================================
+
+const canvas = $("tachometer");
+const ctx = canvas.getContext("2d");
+
+function drawGauge() {
+
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+
+    if (canvas.width !== Math.round(w * dpr) ||
+        canvas.height !== Math.round(h * dpr)) {
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.clearRect(0, 0, w, h);
+
+    const x = w / 2;
+    const y = h * .55;
+    const r = Math.min(w * .38, h * .43);
+
+    const start = Math.PI * .75;
+    const sweep = Math.PI * 1.5;
+
+    // Background arc
+
+    ctx.beginPath();
+
+    ctx.arc(x, y, r, start, start + sweep);
+
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = "#252525";
+
+    ctx.stroke();
+
+    // Active RPM arc
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x, y, r,
+        start,
+        start + sweep * rpm / 15000
+    );
+
+    ctx.strokeStyle = "#ed0026";
+    ctx.shadowColor = "#ff0026";
+    ctx.shadowBlur = 15;
+
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    // Tick marks
+
+    for (let i = 0; i <= 15; i++) {
+
+        const a = start + i / 15 * sweep;
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            x + Math.cos(a) * (r - 17),
+            y + Math.sin(a) * (r - 17)
+        );
+
+        ctx.lineTo(
+            x + Math.cos(a) * (r - 27),
+            y + Math.sin(a) * (r - 27)
+        );
+
+        ctx.strokeStyle = i >= 12
+            ? "#ed0026"
+            : "#777";
+
+        ctx.lineWidth = 2;
+
+        ctx.stroke();
+
+    }
+
+    // Gauge center
+
+    ctx.textAlign = "center";
+
+    ctx.font = "bold 40px Arial";
+    ctx.fillStyle = "white";
+
+    ctx.fillText(
+        Math.round(rpm / 100) / 10 + "K",
+        x, y + 5
+    );
+
+    ctx.font = "11px Arial";
+    ctx.fillStyle = "#888";
+
+    ctx.fillText("ENGINE RPM", x, y + 28);
+
+}
+
+
+// =====================================
+// MAIN ANIMATION LOOP
+// =====================================
+
+let lastTime = performance.now();
+
+function animate(time) {
+
+    const dt = Math.min(
+        (time - lastTime) / 1000, .05
+    );
+
+    lastTime = time;
+
+    if (accelerator && running) {
+
+        throttle.value = Math.min(
+            100, Number(throttle.value) + dt * 65
+        );
+
+    }
+
+    if (braking) {
+
+        throttle.value = 0;
+
+        speed = Math.max(0, speed - dt * 130);
+
+    }
+
+    const power = Number(throttle.value) / 100;
+
+    // Simulated engine RPM
+
+    const targetRPM = running
+        ? 3500 + power * 11500
+        : 0;
+
+    rpm += (targetRPM - rpm)
+        * (1 - Math.exp(-dt * 5));
+
+    // Simulated vehicle speed
+
+    const targetSpeed = running && gear > 0
+        ? gear * 43 * power * (drs ? 1.035 : 1)
+        : 0;
+
+    speed += (targetSpeed - speed)
+        * (1 - Math.exp(-dt * .9));
+
+    if (!running || gear === 0 || braking) {
+
+        drs = false;
+
+    }
+
+    // Dashboard readings
+
+    $("speed").textContent = Math.round(speed);
+
+    $("gear").textContent = gear || "N";
+
+    $("rpm").textContent = Math.round(rpm);
+
+    $("throttle-value").textContent =
+        Math.round(power * 100) + "%";
+
+    $("drs-status").textContent = drs
+        ? "DRS OPEN"
+        : "DRS CLOSED";
+
+    $("drs-status").classList.toggle("open", drs);
+
+    $("drs").classList.toggle("active", drs);
+
+    // Racing shift lights
+
+    lights.forEach((light, i) => {
+
+        const active = rpm / 15000 * 15 > i;
+
+        const color = i < 5
+            ? "#35ff74"
+            : i < 10
+                ? "#ff0026"
+                : "#2a9dff";
+
+        light.style.background = active
+            ? color
+            : "#222";
+
+        light.style.boxShadow = active
+            ? `0 0 12px ${color}`
+            : "none";
+
+    });
+
+    // Dynamic synthesized engine sound
+
+    if (audio && volume) {
+
+        const frequency = 35 + rpm / 60;
+
+        oscillator1.frequency.setTargetAtTime(
+            frequency * 2,
+            audio.currentTime,
+            .06
+        );
+
+        oscillator2.frequency.setTargetAtTime(
+            frequency * 3,
+            audio.currentTime,
+            .06
+        );
+
+        filter.frequency.setTargetAtTime(
+            300 + power * 3000,
+            audio.currentTime,
+            .1
+        );
+
+        volume.gain.setTargetAtTime(
+            running ? .018 + power * .025 : 0,
+            audio.currentTime,
+            .1
+        );
+
+    }
+
+    drawGauge();
+
+    drawAirflow(time);
+
+    requestAnimationFrame(animate);
+
+}
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>

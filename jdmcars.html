@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JDM Legends | Car Info</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --panel: #141416;
+      --line: #2a2a2f;
+      --text: #f2f2f2;
+      --muted: #9a9aa3;
+      --accent: #ff2e2e;
+      --gold: #ffd400;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 6vw;
+      background: rgba(10,10,11,.85);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .logo { font-weight: bold; letter-spacing: .15em; }
+    .logo span { color: var(--accent); }
+    nav ul { display: flex; gap: 26px; list-style: none; }
+    nav ul a { font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    nav ul a:hover { color: var(--text); }
+
+    /* HERO WITH 3D BACKGROUND */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 120px 6vw 80px;
+      overflow: hidden;
+    }
+    #bg3d {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 800px; }
+    .eyebrow {
+      color: var(--accent); font-size: .85rem;
+      letter-spacing: .2em; text-transform: uppercase; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(3rem, 9vw, 7.5rem);
+      line-height: .95;
+      text-transform: uppercase;
+      letter-spacing: -.02em;
+    }
+    .hero h1 .outline { color: transparent; -webkit-text-stroke: 2px var(--text); }
+    .hero p { margin-top: 24px; max-width: 540px; color: var(--muted); font-size: 1.1rem; }
+    .btn {
+      display: inline-block; margin-top: 32px;
+      padding: 14px 28px;
+      background: var(--accent); color: #fff;
+      font-weight: bold; letter-spacing: .05em;
+      border-radius: 999px;
+    }
+
+    /* SECTIONS */
+    section { padding: 100px 6vw; border-top: 1px solid var(--line); }
+    .label { color: var(--accent); font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; }
+    h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); text-transform: uppercase; margin: 10px 0 40px; letter-spacing: -.02em; }
+
+    /* 3D TILT CARDS */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 28px;
+    }
+    .tilt-scene { perspective: 1000px; }
+    .tilt {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform .15s ease-out, border-color .3s;
+      cursor: pointer;
+    }
+    .tilt:hover { border-color: var(--accent); }
+    .tilt-img { aspect-ratio: 4 / 3; background: #000; }
+    .tilt-img img { width: 100%; height: 100%; object-fit: cover; }
+    .missing {
+      height: 100%; min-height: 180px;
+      display: grid; place-items: center;
+      padding: 12px; text-align: center;
+      font-size: .8rem; color: var(--muted);
+      background: linear-gradient(135deg, #1b1b1f, #2a0d0d);
+    }
+    .tilt-body { padding: 20px; transform: translateZ(30px); }
+    .tilt-body h3 { font-size: 1.25rem; text-transform: uppercase; margin: 4px 0 8px; }
+    .tilt-body p { color: var(--muted); font-size: .9rem; }
+    .gen { color: var(--gold); font-size: .8rem; letter-spacing: .08em; }
+
+    /* CAR INFO BLOCKS */
+    .car-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+      align-items: start;
+      padding: 60px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .car-block:last-child { border-bottom: none; }
+    .car-block.flip .car-img { order: 2; }
+    .car-img {
+      background: #000;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+    }
+    .car-img img { width: 100%; height: 100%; object-fit: cover; }
+    .car-block h3 { font-size: 2rem; text-transform: uppercase; margin: 8px 0 14px; line-height: 1.1; }
+    .car-block .history { color: var(--muted); margin-bottom: 22px; }
+    .spec { width: 100%; border-collapse: collapse; }
+    .spec td { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+    .spec td:first-child { color: var(--muted); width: 40%; }
+    .fact-list { margin-top: 22px; padding-left: 20px; color: var(--muted); }
+    .fact-list li { margin-bottom: 6px; }
+
+    /* COMPARISON */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 16px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { background: var(--panel); color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,46,46,.06); }
+    .note { color: var(--muted); font-size: .85rem; margin-top: 16px; }
+
+    footer {
+      padding: 50px 6vw;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+
+    @media (max-width: 800px) {
+      nav ul { display: none; }
+      .car-block { grid-template-columns: 1fr; gap: 26px; }
+      .car-block.flip .car-img { order: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">JDM<span>/</span>LEGENDS</div>
+  <ul>
+    <li><a href="#cars">Cars</a></li>
+    <li><a href="#info">Info</a></li>
+    <li><a href="#compare">Compare</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <canvas id="bg3d"></canvas>
+  <div class="hero-content">
+    <div class="eyebrow">Car Info / Specs / History</div>
+    <h1>Japan's<br><span class="outline">Icons</span></h1>
+    <p>Four legendary Japanese performance cars: their engines, their numbers, and what made each one special.</p>
+    <a href="#cars" class="btn">Explore the cars</a>
+  </div>
+</header>
+
+<section id="cars">
+  <div class="label">01 · The Cars</div>
+  <h2>Meet the four</h2>
+  <div class="cards">
+    <div class="tilt-scene"><a href="#supra" class="tilt" data-tilt>
+      <div class="tilt-img"><img src="images/supra.jpg" alt="Toyota Supra MK4" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Missing: images/supra.jpg'}))"></div>
+      <div class="tilt-body"><div class="gen">A80 · 1993–2002</div><h3>Toyota Supra MK4</h3><p>The 2JZ-GTE legend.</p></div>
+    </a></div>
+    <div class="tilt-scene"><a href="#r34" class="tilt" data-tilt>
+      <div class="tilt-img"><img src="images/nissan.jpg" alt="Nissan Skyline GT-R R34" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Missing: images/nissan.jpg'}))"></div>
+      <div class="tilt-body"><div class="gen">R34 · 1999–2002</div><h3>Skyline GT-R R34</h3><p>Godzilla on all four wheels.</p></div>
+    </a></div>
+    <div class="tilt-scene"><a href="#rx7" class="tilt" data-tilt>
+      <div class="tilt-img"><img src="images/mazda.jpg" alt="Mazda RX-7 FD" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Missing: images/mazda.jpg'}))"></div>
+      <div class="tilt-body"><div class="gen">FD3S · 1992–2002</div><h3>Mazda RX-7 FD</h3><p>Lightweight rotary perfection.</p></div>
+    </a></div>
+    <div class="tilt-scene"><a href="#s15" class="tilt" data-tilt>
+      <div class="tilt-img"><img src="images/silvia.jpg" alt="Nissan Silvia S15" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Missing: images/silvia.jpg'}))"></div>
+      <div class="tilt-body"><div class="gen">S15 · 1999–2002</div><h3>Nissan Silvia S15</h3><p>Balanced, light and affordable.</p></div>
+    </a></div>
+  </div>
+</section>
+
+<section id="info">
+  <div class="label">02 · Car Info</div>
+  <h2>Full details</h2>
+
+  <div class="car-block" id="supra">
+    <div class="car-img"><img src="images/supra.jpg" alt="Toyota Supra MK4" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Missing: images/supra.jpg'}))"></div>
+    <div>
+      <div class="gen">A80 · 1993–2002</div>
+      <h3>Toyota Supra MK4</h3>
+      <p class="history">Toyota's flagship sports car, famous for its 2JZ-GTE inline-six. The iron block and strong internals let tuners push power far beyond the factory rating, and the car became a global icon after its appearance in movies and video games.</p>
+      <table class="spec">
+        <tr><td>Engine</td><td>2JZ-GTE 3.0L twin-turbo I6</td></tr>
+        <tr><td>Power</td><td>276 PS / 320 hp (JDM rating)</td></tr>
+        <tr><td>Torque</td><td>435 Nm</td></tr>
+        <tr><td>Drivetrain</td><td>RWD</td></tr>
+        <tr><td>Transmission</td><td>6-speed manual</td></tr>
+        <tr><td>Weight</td><td>About 1,510 kg</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="car-block flip" id="r34">
+    <div class="car-img"><img src="images/nissan.jpg" alt="Nissan Skyline GT-R R34" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Missing: images/nissan.jpg'}))"></div>
+    <div>
+      <div class="gen">R34 · 1999–2002</div>
+      <h3>Nissan Skyline GT-R R34</h3>
+      <p class="history">The R34 is known as "Godzilla." Its RB26DETT twin-turbo engine and ATTESSA E-TS all-wheel-drive system gave it strong grip, and its advanced electronics made it a dominant force on the track and in the tuning scene.</p>
+      <table class="spec">
+        <tr><td>Engine</td><td>RB26DETT 2.6L twin-turbo I6</td></tr>
+        <tr><td>Power</td><td>276 PS (JDM rating)</td></tr>
+        <tr><td>Torque</td><td>392 Nm</td></tr>
+        <tr><td>Drivetrain</td><td>AWD (ATTESSA E-TS)</td></tr>
+        <tr><td>Transmission</td><td>6-speed manual</td></tr>
+        <tr><td>Weight</td><td>About 1,560 kg</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="car-block" id="rx7">
+    <div class="car-img"><img src="images/mazda.jpg" alt="Mazda RX-7 FD" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Missing: images/mazda.jpg'}))"></div>
+    <div>
+      <div class="gen">FD3S · 1992–2002</div>
+      <h3>Mazda RX-7 FD</h3>
+      <p class="history">The third-generation RX-7 used a twin-turbo rotary engine. Its compact engine sits far back in the chassis, giving it near-perfect weight balance and a sharp, precise feel.</p>
+      <table class="spec">
+        <tr><td>Engine</td><td>13B-REW 1.3L twin sequential rotary</td></tr>
+        <tr><td>Power</td><td>255 PS (JDM rating)</td></tr>
+        <tr><td>Torque</td><td>294 Nm</td></tr>
+        <tr><td>Drivetrain</td><td>RWD</td></tr>
+        <tr><td>Transmission</td><td>5-speed manual</td></tr>
+        <tr><td>Weight</td><td>About 1,350 kg</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="car-block flip" id="s15">
+    <div class="car-img"><img src="images/silvia.jpg" alt="Nissan Silvia S15" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'Missing: images/silvia.jpg'}))"></div>
+    <div>
+      <div class="gen">S15 · 1999–2002</div>
+      <h3>Nissan Silvia S15</h3>
+      <p class="history">The S15 is a light, well-balanced rear-wheel-drive coupe with the SR20DET turbo four. Its affordable price and strong aftermarket support made it one of the most popular cars for drifting and track days.</p>
+      <table class="spec">
+        <tr><td>Engine</td><td>SR20DET 2.0L turbo I4</td></tr>
+        <tr><td>Power</td><td>250 PS (JDM rating)</td></tr>
+        <tr><td>Torque</td><td>260 Nm</td></tr>
+        <tr><td>Drivetrain</td><td>RWD</td></tr>
+        <tr><td>Transmission</td><td>5-speed manual</td></tr>
+        <tr><td>Weight</td><td>About 1,240 kg</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="label">03 · Comparison</div>
+  <h2>Side by side</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Years</th><th>Engine</th><th>Power</th><th>Torque</th><th>Drive</th><th>Weight</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Supra MK4</td><td>1993–2002</td><td>2JZ-GTE 3.0L</td><td>276 PS</td><td>435 Nm</td><td>RWD</td><td>~1,510 kg</td></tr>
+        <tr><td>Skyline GT-R R34</td><td>1999–2002</td><td>RB26DETT 2.6L</td><td>276 PS</td><td>392 Nm</td><td>AWD</td><td>~1,560 kg</td></tr>
+        <tr><td>RX-7 FD</td><td>1992–2002</td><td>13B-REW 1.3L</td><td>255 PS</td><td>294 Nm</td><td>RWD</td><td>~1,350 kg</td></tr>
+        <tr><td>Silvia S15</td><td>1999–2002</td><td>SR20DET 2.0L</td><td>250 PS</td><td>260 Nm</td><td>RWD</td><td>~1,240 kg</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Figures are approximate JDM ratings. Check a manufacturer or enthusiast database before publishing.</p>
+</section>
+
+<footer>
+  <div class="logo">JDM<span>/</span>LEGENDS</div>
+  <div>Car info for enthusiasts. Specs are approximate.</div>
+</footer>
+
+<!-- Three.js for the 3D hero background. If it fails to load, the page still works. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 3D hero background */
+(function () {
+  if (typeof THREE === "undefined") return;
+  const canvas = document.getElementById("bg3d");
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+  camera.position.z = 8;
+
+  const group = new THREE.Group();
+  const red = new THREE.MeshBasicMaterial({ color: 0xff2e2e, wireframe: true, transparent: true, opacity: 0.6 });
+  const gold = new THREE.MeshBasicMaterial({ color: 0xffd400, wireframe: true, transparent: true, opacity: 0.35 });
+  const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4, 1), red);
+  const torus = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.02, 8, 120), gold);
+  torus.rotation.x = Math.PI / 2.4;
+  group.add(ico, torus);
+  group.position.x = 2.2;
+  scene.add(group);
+
+  const count = 500;
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 22;
+  const particles = new THREE.Points(
+    new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)),
+    new THREE.PointsMaterial({ color: 0xffffff, size: 0.04, transparent: true, opacity: 0.5 })
+  );
+  scene.add(particles);
+
+  let mx = 0, my = 0;
+  window.addEventListener("mousemove", e => {
+    mx = (e.clientX / window.innerWidth - 0.5);
+    my = (e.clientY / window.innerHeight - 0.5);
+  });
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function animate() {
+    ico.rotation.x += 0.003;
+    ico.rotation.y += 0.005;
+    torus.rotation.z += 0.002;
+    particles.rotation.y += 0.0008;
+    group.rotation.y += 0.001;
+    camera.position.x += (mx * 1.5 - camera.position.x) * 0.03;
+    camera.position.y += (-my * 1.5 - camera.position.y) * 0.03;
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* 3D tilt effect on the car cards */
+document.querySelectorAll("[data-tilt]").forEach(card => {
+  card.addEventListener("mousemove", e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) scale(1.02)`;
+  });
+  card.addEventListener("mouseleave", () => {
+    card.style.transform = "";
+  });
+});
+</script>
+
+</body>
+</html>
